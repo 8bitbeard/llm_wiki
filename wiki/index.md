@@ -8,7 +8,7 @@ updated: 2026-05-24
 
 Índice mestre de todas as páginas do wiki. Atualizado automaticamente pelo agente a cada ingestão.
 
-**Estatísticas:** 0 páginas | 0 fontes processadas | Última atualização: 2026-05-24
+**Estatísticas:** 9 página(s) | 1/1 fontes processadas | Última atualização: 2026-05-24
 
 ---
 
@@ -16,7 +16,10 @@ updated: 2026-05-24
 
 > Pessoas, sistemas, serviços, times, tecnologias.
 
-*(vazio — aguardando primeira ingestão)*
+- [[Dataview]] (1 fontes) — Dataview é um plugin do [[Obsidian]] que permite executar queries sobre o frontm
+- [[Marp]] (1 fontes) — Marp é um formato e ecossistema para criar slides a partir de markdown. Existe c
+- [[Obsidian]] (1 fontes) — Obsidian é um editor de notas baseado em markdown que funciona sobre arquivos lo
+- [[qmd]] (1 fontes) — qmd é um motor de busca local para arquivos markdown com busca híbrida (BM25 + v
 
 ---
 
@@ -24,7 +27,9 @@ updated: 2026-05-24
 
 > Padrões técnicos, padrões da empresa, conceitos de engenharia.
 
-*(vazio — aguardando primeira ingestão)*
+- [[Ingestão Incremental]] (1 fontes) — Ingestão incremental é o mecanismo central do [[LLM Wiki]]: cada novo documento-
+- [[Memex]] (1 fontes) — Memex é um dispositivo conceitual proposto por Vannevar Bush no ensaio *"As We M
+- [[RAG]] (1 fontes) — RAG (Retrieval-Augmented Generation) é a abordagem dominante para conectar LLMs 
 
 ---
 
@@ -32,7 +37,7 @@ updated: 2026-05-24
 
 > Decisões arquiteturais e técnicas registradas.
 
-*(vazio — aguardando primeira ingestão)*
+*(vazio)*
 
 ---
 
@@ -40,7 +45,8 @@ updated: 2026-05-24
 
 > Sínteses, análises e visões gerais por tema.
 
-*(vazio — aguardando primeira ingestão)*
+- [[Arquitetura do LLM Wiki]] (1 fontes) — A arquitetura do [[LLM Wiki]] tem três camadas com responsabilidades distintas. 
+- [[LLM Wiki]] (1 fontes) — LLM Wiki é um padrão para construir bases de conhecimento pessoais usando LLMs. 
 
 ---
 
@@ -48,12 +54,6 @@ updated: 2026-05-24
 
 > Projetos e iniciativas rastreadas.
 
-*(vazio — aguardando primeira ingestão)*
+*(vazio)*
 
 ---
-
-## Fontes Processadas
-
-> Sumários de documentos raw ingeridos.
-
-*(vazio — aguardando primeira ingestão)*

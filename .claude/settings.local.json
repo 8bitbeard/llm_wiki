@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git config *)",
+      "Bash(python scripts/wiki_tool.py stats)",
+      "Bash(python scripts/wiki_tool.py audit)",
+      "Bash(python scripts/wiki_tool.py scan)",
+      "Bash(python scripts/wiki_tool.py lint)",
+      "Bash(python scripts/wiki_tool.py log)",
+      "Bash(python *)"
+    ]
+  }
+}

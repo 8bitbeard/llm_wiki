@@ -66,9 +66,15 @@ def all_raw_files() -> list[Path]:
     return files
 
 
-def wiki_page_titles() -> dict[str, Path]:
-    """Map title -> path for all wiki pages."""
+def wiki_page_titles() -> tuple[dict[str, Path], set[str]]:
+    """Return (title_map, alias_set) for all wiki pages.
+
+    title_map maps every resolvable name (title + aliases) to its file path.
+    alias_set contains names that are aliases, not canonical titles — these
+    are excluded from the orphan check since they won't have inbound links.
+    """
     titles: dict[str, Path] = {}
+    aliases: set[str] = set()
     for p in all_wiki_pages():
         text = p.read_text(encoding="utf-8")
         fm = parse_frontmatter(text)
@@ -79,7 +85,8 @@ def wiki_page_titles() -> dict[str, Path]:
         if aliases_raw and aliases_raw not in ("[]", ""):
             for alias in re.findall(r'"([^"]+)"', aliases_raw):
                 titles[alias] = p
-    return titles
+                aliases.add(alias)
+    return titles, aliases
 
 
 def extract_wiki_links(text: str) -> list[str]:
@@ -252,7 +259,7 @@ def cmd_search(args) -> None:
 def cmd_lint(_args) -> None:
     """Health-check the wiki vault."""
     issues = []
-    titles = wiki_page_titles()
+    titles, alias_set = wiki_page_titles()
     valid_titles = set(titles.keys())
 
     for p in all_wiki_pages():
@@ -266,21 +273,34 @@ def cmd_lint(_args) -> None:
             if field not in fm or not fm[field] or fm[field] in ("", "[]", '""'):
                 issues.append(f"[frontmatter] {rel}: campo obrigatório ausente ou vazio: '{field}'")
 
-        # Check broken wiki links
-        links = extract_wiki_links(text)
+        # Check broken wiki links (skip links inside code spans/blocks)
+        # Strip fenced code blocks and inline code before extracting links
+        stripped = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+        stripped = re.sub(r"`[^`]+`", "", stripped)
+        links = extract_wiki_links(stripped)
+        skip = {"", "ADR-NNN: ", "Título da Página", "..."}
         for link in links:
-            if link not in valid_titles and link not in ("", "ADR-NNN: "):
+            if link not in valid_titles and link not in skip:
                 issues.append(f"[broken-link] {rel}: link [[{link}]] não resolve para nenhuma página")
 
-    # Check orphan pages (no inbound links)
-    inbound: dict[str, int] = {t: 0 for t in valid_titles}
+    # Check orphan pages (no inbound links) — skip aliases, they won't have inbound links
+    canonical_titles = {t for t in valid_titles if t not in alias_set}
+    inbound: dict[str, int] = {t: 0 for t in canonical_titles}
     for p in all_wiki_pages():
         text = p.read_text(encoding="utf-8")
         fm = parse_frontmatter(text)
         current_title = fm.get("title", "").strip('"')
-        for link in extract_wiki_links(text):
-            if link in inbound and link != current_title:
-                inbound[link] += 1
+        stripped = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+        stripped = re.sub(r"`[^`]+`", "", stripped)
+        for link in extract_wiki_links(stripped):
+            resolved = link
+            if resolved in alias_set:
+                # resolve alias to canonical title
+                alias_path = titles[resolved]
+                alias_fm = parse_frontmatter(alias_path.read_text(encoding="utf-8"))
+                resolved = alias_fm.get("title", "").strip('"')
+            if resolved in inbound and resolved != current_title:
+                inbound[resolved] += 1
 
     for title, count in inbound.items():
         if count == 0 and title:
