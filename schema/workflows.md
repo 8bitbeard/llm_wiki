@@ -139,6 +139,67 @@ Execute quando o usuário pedir "mantenha o wiki", "faça a manutenção complet
 
 ---
 
+## Workflow de Daily Standup
+
+### Criando a entrada diária
+
+No início ou ao longo do dia, copie `schema/templates/daily.md` para `raw/daily/YYYY-MM-DD.md` e preencha:
+- **O que fiz** — atividades concluídas desde ontem
+- **O que farei hoje** — tarefas planejadas para o dia
+- **Impedimentos** — bloqueios ou dependências externas
+
+Você pode também criar o arquivo via terminal:
+```bash
+cp schema/templates/daily.md raw/daily/$(date +%Y-%m-%d).md
+```
+
+### Ingestão de entradas daily
+
+Quando ingerir um arquivo `raw/daily/YYYY-MM-DD.md`:
+
+1. Leia o arquivo e identifique projetos, sistemas e entidades mencionados
+2. **Sumário mensal**: crie ou atualize `wiki/topics/topic-atividades-YYYY-MM.md`
+   - Adicione uma subseção `### YYYY-MM-DD` com os itens feitos e planejados
+   - Não crie uma página wiki por dia — uma página por mês evita explosão de arquivos
+3. **Projetos**: para cada projeto mencionado, atualize `wiki/projects/project-<nome>.md` adicionando uma linha de atividade na seção de progresso
+4. **Impedimentos recorrentes**: se o mesmo bloqueio aparece em múltiplas entradas, considere criar um tópico ou issue específico no wiki
+5. Marque o arquivo raw com `processed: true`
+6. Execute `python scripts/wiki_tool.py build-index`
+7. Registre em `wiki/log.md`: `## [YYYY-MM-DD] ingest | Daily standup <data>`
+
+### Workflow "Status do Dia"
+
+Quando o usuário escrever **"me dê meu status do dia"**, **"status para daily"** ou variações:
+
+**Passo 1** — Execute o comando CLI:
+```bash
+python scripts/wiki_tool.py daily
+```
+Isso retorna o sumário formatado de standup diretamente dos arquivos raw.
+
+**Passo 2** — Enriqueça com contexto do wiki:
+- Leia `wiki/index.md` para identificar projetos/entidades mencionados no daily de ontem e hoje
+- Para cada projeto relevante, leia a página em `wiki/projects/` e adicione contexto de estado atual
+- Se houver impedimentos no daily, verifique se há decisões ou entidades relacionadas no wiki
+
+**Passo 3** — Responda no formato de standup:
+```
+📅 ONTEM (YYYY-MM-DD)
+• [item feito 1]
+• [item feito 2]
+
+📋 HOJE (YYYY-MM-DD)
+• [item planejado 1]
+• [item planejado 2]
+
+⚠ IMPEDIMENTOS
+• [bloqueio se houver]
+```
+
+**Não salve** a resposta de "status do dia" como nova página wiki — é um relatório pontual, não conhecimento acumulável.
+
+---
+
 ## Convenções de Síntese
 
 Ao escrever páginas wiki, siga estas diretrizes:

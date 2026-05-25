@@ -14,6 +14,7 @@ raw/           ← Fontes brutas (NUNCA modifique)
   projects/    ← Briefings de projetos, status docs
   repos/       ← READMEs e contexto de repositórios
   standards/   ← Padrões de desenvolvimento da empresa
+  daily/       ← Entradas diárias de trabalho (formato YYYY-MM-DD.md)
 
 wiki/          ← Wiki gerado por você (você tem controle total)
   index.md     ← Índice mestre de todo o wiki
@@ -132,16 +133,35 @@ Sempre que uma fonte descrever **por que** uma escolha técnica foi feita, crie 
 
 ---
 
+## Daily Standup
+
+O usuário registra o trabalho diário em `raw/daily/YYYY-MM-DD.md`. Esta é a fonte de verdade para standup meetings.
+
+**Quando o usuário disser "me dê meu status do dia", "status para daily" ou similar:**
+
+1. Execute `python scripts/wiki_tool.py daily` — retorna o sumário formatado de ontem e hoje
+2. Leia `wiki/index.md` para identificar projetos/entidades relevantes mencionados
+3. Enriqueça com contexto das páginas de projetos se pertinente
+4. Responda no formato de standup (veja `schema/workflows.md` — "Workflow: Status do Dia")
+
+**Ao ingerir entradas daily (`raw/daily/`):**
+- Crie ou atualize `wiki/topics/topic-atividades-YYYY-MM.md` (uma página por mês)
+- Atualize páginas de projetos mencionados com registro de atividade
+- **Não** crie uma página wiki por dia — acumule no sumário mensal
+
+---
+
 ## Scripts Disponíveis
 
 ```bash
-python scripts/wiki_tool.py scan          # Lista fontes raw não processadas
+python scripts/wiki_tool.py scan          # Lista fontes raw não processadas (inclui daily/)
 python scripts/wiki_tool.py build-index   # Reconstrói wiki/index.md
 python scripts/wiki_tool.py search <q>    # Busca full-text no wiki
 python scripts/wiki_tool.py lint          # Health-check do vault
 python scripts/wiki_tool.py audit         # Auditoria completa de estrutura
 python scripts/wiki_tool.py stats         # Estatísticas do vault
 python scripts/wiki_tool.py log [--last N] # Exibe últimas N entradas do log
+python scripts/wiki_tool.py daily         # Sumário de standup (ontem + hoje) — sem LLM
 ```
 
 ---

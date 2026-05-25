@@ -45,7 +45,7 @@ Use **kebab-case** sempre. Nomes em inglês ou português — seja consistente d
 
 Tags devem ser lowercase, sem espaços, use hífens se necessário.
 
-Tags reservadas do sistema: `source`, `entity`, `concept`, `decision`, `topic`, `project`
+Tags reservadas do sistema: `source`, `entity`, `concept`, `decision`, `topic`, `project`, `daily`
 Tags de domínio livres: `backend`, `frontend`, `infra`, `dados`, `segurança`, etc.
 
 ---
@@ -58,3 +58,13 @@ Sugestões de prefixo:
 - `raw/meetings/YYYY-MM-DD-assunto.md`
 - `raw/docs/nome-do-sistema-especificacao.md`
 - `raw/articles/titulo-do-artigo.md`
+
+## Entradas Daily (`raw/daily/`)
+
+Convenção **obrigatória**: `YYYY-MM-DD.md` — sem prefixo, pois a pasta já define o tipo.
+
+Exemplos:
+- `raw/daily/2026-05-26.md`
+- `raw/daily/2026-05-27.md`
+
+Uma entrada por dia de trabalho. Não crie entradas para finais de semana ou feriados — o comando `daily` já ignora esses dias automaticamente ao determinar "ontem".

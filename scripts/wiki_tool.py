@@ -10,12 +10,13 @@ Uso:
   python scripts/wiki_tool.py audit             # Auditoria de estrutura
   python scripts/wiki_tool.py stats             # Estatísticas do vault
   python scripts/wiki_tool.py log [--last N]    # Últimas N entradas do log
+  python scripts/wiki_tool.py daily             # Sumário de standup (ontem + hoje)
 """
 
 import argparse
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -26,11 +27,12 @@ ROOT = Path(__file__).parent.parent
 RAW = ROOT / "raw"
 WIKI = ROOT / "wiki"
 SCHEMA = ROOT / "schema"
+DAILY = ROOT / "raw" / "daily"
 INDEX = WIKI / "index.md"
 LOG = WIKI / "log.md"
 
 WIKI_SUBDIRS = ["entities", "concepts", "decisions", "topics", "projects"]
-RAW_SUBDIRS = ["docs", "meetings", "articles", "projects", "repos", "standards"]
+RAW_SUBDIRS = ["docs", "meetings", "articles", "projects", "repos", "standards", "daily"]
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -440,6 +442,85 @@ def cmd_log(args) -> None:
         print(entry.strip())
         print()
 
+def _last_workday(ref: date) -> date:
+    """Return the most recent workday before ref (skips weekends)."""
+    d = ref - timedelta(days=1)
+    while d.weekday() >= 5:  # 5=Saturday, 6=Sunday
+        d -= timedelta(days=1)
+    return d
+
+
+def _extract_section(text: str, heading: str) -> list[str]:
+    """Extract bullet items from a markdown section identified by heading."""
+    pattern = rf"##\s+{re.escape(heading)}\s*\n(.*?)(?=\n##\s|\Z)"
+    match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+    if not match:
+        return []
+    block = match.group(1)
+    items = []
+    for line in block.splitlines():
+        line = line.strip()
+        if line.startswith(("- ", "* ", "+ ")):
+            item = line[2:].strip()
+            if item and item.lower() not in ("(nenhum)", "nenhum"):
+                items.append(item)
+        elif line.startswith(">"):
+            pass  # skip blockquote template hints
+    return items
+
+
+def cmd_daily(_args) -> None:
+    """Print a formatted standup summary from today's and yesterday's daily log files."""
+    today = date.today()
+    yesterday = _last_workday(today)
+
+    today_file = DAILY / f"{today.isoformat()}.md"
+    yesterday_file = DAILY / f"{yesterday.isoformat()}.md"
+
+    print(f"=== Status para Daily Standup — {today.isoformat()} ===\n")
+
+    # Yesterday: "O que fiz"
+    print(f"📅 ONTEM ({yesterday.isoformat()})")
+    if yesterday_file.exists():
+        text = yesterday_file.read_text(encoding="utf-8")
+        items = _extract_section(text, "O que fiz")
+        if items:
+            for item in items:
+                print(f"  • {item}")
+        else:
+            print("  (sem itens registrados)")
+    else:
+        print(f"  ⚠ Arquivo não encontrado: raw/daily/{yesterday.isoformat()}.md")
+
+    print()
+
+    # Today: "O que farei hoje"
+    print(f"📋 HOJE ({today.isoformat()})")
+    if today_file.exists():
+        text = today_file.read_text(encoding="utf-8")
+        items = _extract_section(text, "O que farei hoje")
+        if items:
+            for item in items:
+                print(f"  • {item}")
+        else:
+            print("  (sem itens registrados)")
+    else:
+        print(f"  ⚠ Arquivo não encontrado: raw/daily/{today.isoformat()}.md")
+        print(f"  Crie com: cp schema/templates/daily.md raw/daily/{today.isoformat()}.md")
+
+    print()
+
+    # Impedimentos de hoje
+    if today_file.exists():
+        text = today_file.read_text(encoding="utf-8")
+        bloqueios = _extract_section(text, "Impedimentos")
+        if bloqueios:
+            print("⚠ IMPEDIMENTOS")
+            for b in bloqueios:
+                print(f"  • {b}")
+            print()
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -467,6 +548,8 @@ def main() -> None:
     p_log = sub.add_parser("log", help="Exibe entradas do log")
     p_log.add_argument("--last", type=int, default=10, metavar="N", help="Exibir últimas N entradas (padrão: 10)")
 
+    sub.add_parser("daily", help="Sumário de standup: o que fiz ontem + o que farei hoje")
+
     args = parser.parse_args()
 
     commands = {
@@ -477,6 +560,7 @@ def main() -> None:
         "audit": cmd_audit,
         "stats": cmd_stats,
         "log": cmd_log,
+        "daily": cmd_daily,
     }
 
     if args.command not in commands:

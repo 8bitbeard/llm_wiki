@@ -8,7 +8,7 @@ updated: 2026-05-24
 
 Índice mestre de todas as páginas do wiki. Atualizado automaticamente pelo agente a cada ingestão.
 
-**Estatísticas:** 9 página(s) | 1/1 fontes processadas | Última atualização: 2026-05-24
+**Estatísticas:** 10 página(s) | 1/1 fontes processadas | Última atualização: 2026-05-24
 
 ---
 
@@ -47,6 +47,7 @@ updated: 2026-05-24
 
 - [[Arquitetura do LLM Wiki]] (1 fontes) — A arquitetura do [[LLM Wiki]] tem três camadas com responsabilidades distintas. 
 - [[LLM Wiki]] (1 fontes) — LLM Wiki é um padrão para construir bases de conhecimento pessoais usando LLMs. 
+- [[Registro Diário de Trabalho]] — O registro diário é a camada raw do [[LLM Wiki]] dedicada ao fluxo de trabalho c
 
 ---
 

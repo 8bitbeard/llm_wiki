@@ -56,6 +56,7 @@ O conceito tem parentesco espiritual com o [[Memex]] de Vannevar Bush (1945) —
 - [[RAG]] — abordagem contrastada; LLM Wiki supera RAG em síntese e acumulação
 - [[Ingestão Incremental]] — o mecanismo central de acumulação de conhecimento
 - [[Memex]] — precursor histórico conceitual
+- [[Registro Diário de Trabalho]] — extensão do LLM Wiki para tracking de trabalho cotidiano e standups
 
 ## Tecnologias do Ecossistema
 

@@ -97,6 +97,19 @@ source_count: N
 ---
 ```
 
+### Daily (raw/daily/YYYY-MM-DD.md)
+
+```yaml
+---
+title: "Daily — YYYY-MM-DD"
+type: daily
+date: YYYY-MM-DD
+tags: [daily]
+related_projects: []   # ex: ["[[Projeto Alpha]]"]
+processed: false       # alterado para true após ingestão pelo LLM
+---
+```
+
 ### Log Entry
 
 O `wiki/log.md` usa cabeçalhos `## [YYYY-MM-DD] operação | descrição` — não usa front matter YAML por ser append-only.
