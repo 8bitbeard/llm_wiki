@@ -58,10 +58,11 @@ llm-wiki/
 │   ├── docs/                  # Documentação técnica, specs, RFCs
 │   ├── meetings/              # Transcrições e notas de reuniões
 │   ├── articles/              # Artigos externos, papers, posts de blog
-│   ├── projects/              # Briefings de projetos, PRDs
+│   ├── projects/              # Briefings de projetos, planos de migração
 │   ├── repos/                 # READMEs e contexto de repositórios
 │   ├── standards/             # Padrões e convenções da empresa
-│   └── daily/                 # Entradas diárias de trabalho (YYYY-MM-DD.md)
+│   ├── daily/                 # Entradas diárias de trabalho (YYYY-MM-DD.md)
+│   └── briefs/                # Briefings de features para geração de PRDs
 ├── wiki/                      # Wiki mantida pelo Claude
 │   ├── index.md               # Índice mestre (atualizado automaticamente)
 │   ├── log.md                 # Histórico cronológico de operações
@@ -69,7 +70,9 @@ llm-wiki/
 │   ├── concepts/              # Padrões técnicos, conceitos, convenções
 │   ├── decisions/             # Decisões arquiteturais (ADRs)
 │   ├── topics/                # Sínteses e visões gerais por tema
-│   └── projects/              # Rastreamento de projetos
+│   ├── projects/              # Rastreamento de projetos
+│   ├── prds/                  # PRDs gerados a partir de briefs
+│   └── stories/               # Histórias atômicas prontas para agentes
 ├── schema/                    # Documentação de referência para o agente
 │   ├── frontmatter.md         # Campos YAML obrigatórios por tipo de página
 │   ├── naming.md              # Convenções de nomenclatura
@@ -81,49 +84,68 @@ llm-wiki/
 
 ---
 
-## Operações Principais
+## Slash Commands (Claude Code)
 
-### Adicionar uma fonte e ingerir
+O projeto tem 9 comandos disponíveis diretamente no chat do Claude Code digitando `/`. Cada comando executa um workflow completo sem necessidade de descrever os passos manualmente.
 
-```bash
-# 1. Copie o documento para a pasta correta
-cp minha-spec.md raw/docs/
+### Gestão do Wiki
 
-# 2. Peça ao Claude para ingerir
-# No Claude Code, escreva:
-"ingira as fontes pendentes"
+| Comando | Uso | Descrição |
+|---------|-----|-----------|
+| `/ingest` | `/ingest` | Ingere todos os arquivos em `raw/` com `processed: false`. Para cada fonte: cria páginas de sumário, entidades, conceitos e decisões no wiki, adiciona cross-references e atualiza o índice. |
+| `/ingest-daily` | `/ingest-daily` | Re-ingere o daily de hoje com segurança. Atualiza a página mensal `wiki/topics/topic-atividades-YYYY-MM.md` sem sobrescrever dias anteriores. Seguro para executar múltiplas vezes no mesmo dia. |
+| `/query` | `/query Como funciona o sistema de auth?` | Busca páginas relevantes no wiki, sintetiza uma resposta com citações `[[Página]]` e referências à fonte raw. Se a resposta gerar uma análise valiosa, pergunta se deve salvá-la como nova página em `wiki/topics/`. |
+| `/wiki-lint` | `/wiki-lint` | Executa health-check completo do vault e corrige automaticamente: campos de frontmatter ausentes, links `[[]]` quebrados e páginas órfãs. Reporta fontes não processadas mas não as ingere. |
+
+### Daily Standup
+
+| Comando | Uso | Descrição |
+|---------|-----|-----------|
+| `/daily` | `/daily` | Executa `wiki_tool.py daily` para obter ontem/hoje/impedimentos e enriquece com contexto das páginas de projetos do wiki. Retorna o sumário no formato de standup. |
+
+### Pipeline PRD → Stories → Agentes
+
+Fluxo para transformar uma ideia de feature em histórias prontas para execução por agentes Claude Code:
+
+| Comando | Uso | Descrição |
+|---------|-----|-----------|
+| `/new-brief` | `/new-brief autenticacao-oauth` | Cria um arquivo de brief em branco em `raw/briefs/brief-NNN-autenticacao-oauth.md` a partir do template. Informa ao usuário quais seções preencher antes de continuar. |
+| `/create-prd` | `/create-prd brief-001-autenticacao-oauth` | Lê o brief preenchido pelo usuário, busca contexto no wiki (entidades, decisões, conceitos relacionados) e gera um PRD completo em `wiki/prds/`. A seção "Conexões com o Wiki" mapeia como a feature se relaciona com o estado atual do produto. |
+| `/break-stories` | `/break-stories prd-001-autenticacao-oauth` | Lê o PRD e o contexto wiki referenciado, e decompõe em histórias atômicas salvas em `wiki/stories/`. Cada story tem: objetivo, contexto wiki específico, critérios de aceitação, restrições e o que não fazer. |
+| `/run-story` | `/run-story story-003-implementar-login-callback` | Lê a story e todas as páginas wiki referenciadas, e gera um **briefing consolidado autocontido** — um bloco de texto pronto para colar como prompt em um novo agente Claude Code. O agente de desenvolvimento não precisa ter acesso ao wiki para executar. |
+
+**Exemplo de uso do pipeline completo:**
+
+```
+1. /new-brief sistema-de-notificacoes
+   → Cria raw/briefs/brief-001-sistema-de-notificacoes.md
+
+2. (preencha o brief no editor)
+
+3. /create-prd brief-001-sistema-de-notificacoes
+   → Gera wiki/prds/prd-001-sistema-de-notificacoes.md
+
+4. /break-stories prd-001-sistema-de-notificacoes
+   → Gera wiki/stories/story-001-*.md, story-002-*.md, ...
+
+5. /run-story story-001-configurar-fila-de-mensagens
+   → Entrega o briefing para colar em um agente de desenvolvimento
 ```
 
-O Claude vai ler o documento, extrair entidades/conceitos/decisões, criar e interligar páginas wiki, e atualizar o índice.
+---
 
-### Fazer uma pergunta
+## Operações Principais (linguagem natural)
 
-Escreva diretamente no Claude Code:
+Além dos slash commands, você pode descrever o que quer em linguagem natural:
 
-```
-"o que sabemos sobre o sistema de autenticação?"
-"compare as abordagens de logging dos projetos X e Y"
-"quais decisões de arquitetura foram tomadas em maio?"
-```
-
-O Claude busca no wiki, sintetiza a resposta com citações, e salva análises valiosas como novas páginas.
-
-### Verificar fontes pendentes
-
-```bash
-python3 scripts/wiki_tool.py scan
-```
-
-### Fazer manutenção do wiki
-
-```bash
-# No Claude Code:
-"faça a manutenção do wiki"
-
-# Ou via CLI (diagnóstico sem LLM):
-python3 scripts/wiki_tool.py lint
-python3 scripts/wiki_tool.py audit
-```
+| O que dizer | O que acontece |
+|-------------|----------------|
+| `"ingira as fontes pendentes"` | Claude processa todos os arquivos em `raw/` com `processed: false` |
+| `"ingira raw/docs/meu-arquivo.md"` | Claude processa um arquivo específico |
+| `"me dê meu status do dia"` | Claude executa `wiki_tool.py daily` + enriquece com wiki |
+| `"faça a manutenção do wiki"` | Scan + build-index + lint + audit |
+| `"faça um lint do wiki"` | Health-check e correção de issues |
+| `"o que sabemos sobre X?"` | Claude busca no wiki e sintetiza |
 
 ---
 
@@ -146,11 +168,7 @@ Abra o arquivo e preencha:
 python3 scripts/wiki_tool.py daily
 ```
 
-Ou escreva no Claude Code:
-
-```
-"me dê meu status do dia"
-```
+Ou no Claude Code: `/daily`
 
 O CLI retorna o sumário imediatamente (sem LLM). O Claude enriquece com contexto dos projetos do wiki.
 
@@ -178,32 +196,19 @@ O comando respeita fins de semana: se hoje for segunda-feira, "ontem" aponta par
 ## Referência de Comandos CLI
 
 ```bash
-python3 scripts/wiki_tool.py scan              # Fontes raw não processadas
-python3 scripts/wiki_tool.py build-index       # Reconstrói wiki/index.md
-python3 scripts/wiki_tool.py search <query>    # Busca full-text no wiki
-python3 scripts/wiki_tool.py lint              # Health-check (links, frontmatter, órfãos)
-python3 scripts/wiki_tool.py audit             # Auditoria de estrutura completa
-python3 scripts/wiki_tool.py audit --next-adr  # Próximo número ADR disponível
-python3 scripts/wiki_tool.py stats             # Estatísticas do vault
-python3 scripts/wiki_tool.py log               # Últimas 10 entradas do log
-python3 scripts/wiki_tool.py log --last 30     # Últimas 30 entradas do log
-python3 scripts/wiki_tool.py daily             # Sumário de standup
+python3 scripts/wiki_tool.py scan               # Fontes raw não processadas
+python3 scripts/wiki_tool.py build-index        # Reconstrói wiki/index.md
+python3 scripts/wiki_tool.py search <query>     # Busca full-text no wiki
+python3 scripts/wiki_tool.py lint               # Health-check (links, frontmatter, órfãos)
+python3 scripts/wiki_tool.py audit              # Auditoria de estrutura completa
+python3 scripts/wiki_tool.py audit --next-adr   # Próximo número ADR disponível
+python3 scripts/wiki_tool.py audit --next-prd   # Próximo número PRD disponível
+python3 scripts/wiki_tool.py audit --next-story # Próximo número STORY disponível
+python3 scripts/wiki_tool.py stats              # Estatísticas do vault
+python3 scripts/wiki_tool.py log                # Últimas 10 entradas do log
+python3 scripts/wiki_tool.py log --last 30      # Últimas 30 entradas do log
+python3 scripts/wiki_tool.py daily              # Sumário de standup
 ```
-
----
-
-## Vocabulário do Claude Code
-
-Frases que acionam os workflows principais:
-
-| O que dizer | O que acontece |
-|-------------|----------------|
-| `"ingira as fontes pendentes"` | Claude processa todos os arquivos em `raw/` com `processed: false` |
-| `"ingira raw/docs/meu-arquivo.md"` | Claude processa um arquivo específico |
-| `"me dê meu status do dia"` | Claude executa `wiki_tool.py daily` + enriquece com wiki |
-| `"faça a manutenção do wiki"` | Scan + build-index + lint + audit |
-| `"faça um lint do wiki"` | Health-check e correção de issues |
-| `"o que sabemos sobre X?"` | Claude busca no wiki e sintetiza |
 
 ---
 
@@ -214,10 +219,11 @@ Frases que acionam os workflows principais:
 | `raw/docs/` | Specs de API, RFCs, ADRs existentes, documentação de sistemas |
 | `raw/meetings/` | Transcrições de reuniões, notas de sprint planning, atas |
 | `raw/articles/` | Artigos técnicos externos, papers, posts de blog relevantes |
-| `raw/projects/` | PRDs, briefings de projeto, planos de migração, OKRs |
+| `raw/projects/` | Briefings de projeto, planos de migração, OKRs, status reports |
 | `raw/repos/` | READMEs de repositórios, ARCHITECTURE.md, changelogs relevantes |
 | `raw/standards/` | Guias de estilo de código, convenções de branch/commit, runbooks |
 | `raw/daily/` | Entradas diárias no formato `YYYY-MM-DD.md` |
+| `raw/briefs/` | Briefings de features preenchidos pelo usuário para geração de PRDs |
 
 ---
 
@@ -231,6 +237,9 @@ git add -A && git commit -m "ingest: nome-do-documento"
 
 # Após daily standup
 git add raw/daily/$(date +%Y-%m-%d).md && git commit -m "daily: $(date +%Y-%m-%d)"
+
+# Após gerar PRD e stories
+git add -A && git commit -m "feat: PRD-001 sistema de notificações + N stories"
 ```
 
 O git é o sistema de backup. Se o Claude fizer algo errado, `git checkout` reverte.
@@ -255,7 +264,7 @@ Para detalhes de implementação, leia os arquivos de schema:
 
 - `CLAUDE.md` — regras, workflows e estrutura (lido pelo Claude em cada sessão)
 - `schema/workflows.md` — guias detalhados de ingest, query, lint, daily standup
-- `schema/frontmatter.md` — campos YAML obrigatórios por tipo de página
+- `schema/frontmatter.md` — campos YAML obrigatórios por tipo de página (inclui brief, prd, story)
 - `schema/naming.md` — convenções de nomenclatura de arquivos e títulos
 - `wiki/index.md` — índice de todo o conhecimento acumulado
 - `wiki/log.md` — histórico cronológico de todas as operações
