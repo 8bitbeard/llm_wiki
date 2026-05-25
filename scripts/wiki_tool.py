@@ -31,8 +31,8 @@ DAILY = ROOT / "raw" / "daily"
 INDEX = WIKI / "index.md"
 LOG = WIKI / "log.md"
 
-WIKI_SUBDIRS = ["entities", "concepts", "decisions", "topics", "projects"]
-RAW_SUBDIRS = ["docs", "meetings", "articles", "projects", "repos", "standards", "daily"]
+WIKI_SUBDIRS = ["entities", "concepts", "decisions", "topics", "projects", "prds", "stories"]
+RAW_SUBDIRS = ["docs", "meetings", "articles", "projects", "repos", "standards", "daily", "briefs"]
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -193,6 +193,8 @@ def cmd_build_index(_args) -> None:
         "decisions": "Decisões (ADRs)",
         "topics": "Tópicos",
         "projects": "Projetos",
+        "prds": "PRDs",
+        "stories": "Stories",
     }
     section_descriptions = {
         "entities": "Pessoas, sistemas, serviços, times, tecnologias.",
@@ -200,6 +202,8 @@ def cmd_build_index(_args) -> None:
         "decisions": "Decisões arquiteturais e técnicas registradas.",
         "topics": "Sínteses, análises e visões gerais por tema.",
         "projects": "Projetos e iniciativas rastreadas.",
+        "prds": "Product Requirements Documents gerados a partir de briefs.",
+        "stories": "Histórias de desenvolvimento prontas para execução por agentes.",
     }
 
     for sub in WIKI_SUBDIRS:
@@ -335,7 +339,7 @@ def cmd_lint(_args) -> None:
 
 
 def cmd_audit(args) -> None:
-    """Full structure audit. --next-adr prints the next available ADR number."""
+    """Full structure audit. --next-adr/--next-prd/--next-story print the next available number."""
     if getattr(args, "next_adr", False):
         adr_dir = WIKI / "decisions"
         numbers = []
@@ -345,6 +349,34 @@ def cmd_audit(args) -> None:
                 numbers.append(int(m.group(1)))
         next_num = max(numbers) + 1 if numbers else 1
         print(f"ADR-{next_num:03d}")
+        return
+
+    if getattr(args, "next_prd", False):
+        prd_dir = WIKI / "prds"
+        numbers = []
+        for f in prd_dir.glob("prd-*.md"):
+            m = re.match(r"prd-(\d+)", f.stem)
+            if m:
+                numbers.append(int(m.group(1)))
+        # also check raw/briefs for brief numbers to align
+        brief_numbers = []
+        for f in (RAW / "briefs").glob("brief-*.md"):
+            m = re.match(r"brief-(\d+)", f.stem)
+            if m:
+                brief_numbers.append(int(m.group(1)))
+        next_num = max(numbers + brief_numbers) + 1 if (numbers or brief_numbers) else 1
+        print(f"PRD-{next_num:03d}")
+        return
+
+    if getattr(args, "next_story", False):
+        story_dir = WIKI / "stories"
+        numbers = []
+        for f in story_dir.glob("story-*.md"):
+            m = re.match(r"story-(\d+)", f.stem)
+            if m:
+                numbers.append(int(m.group(1)))
+        next_num = max(numbers) + 1 if numbers else 1
+        print(f"STORY-{next_num:03d}")
         return
 
     pages = all_wiki_pages()
@@ -542,6 +574,8 @@ def main() -> None:
 
     p_audit = sub.add_parser("audit", help="Auditoria de estrutura")
     p_audit.add_argument("--next-adr", action="store_true", help="Imprime próximo número ADR disponível")
+    p_audit.add_argument("--next-prd", action="store_true", help="Imprime próximo número PRD disponível")
+    p_audit.add_argument("--next-story", action="store_true", help="Imprime próximo número STORY disponível")
 
     sub.add_parser("stats", help="Estatísticas do vault")
 

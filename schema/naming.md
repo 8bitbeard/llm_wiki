@@ -45,7 +45,7 @@ Use **kebab-case** sempre. Nomes em inglês ou português — seja consistente d
 
 Tags devem ser lowercase, sem espaços, use hífens se necessário.
 
-Tags reservadas do sistema: `source`, `entity`, `concept`, `decision`, `topic`, `project`, `daily`
+Tags reservadas do sistema: `source`, `entity`, `concept`, `decision`, `topic`, `project`, `daily`, `brief`, `prd`, `story`
 Tags de domínio livres: `backend`, `frontend`, `infra`, `dados`, `segurança`, etc.
 
 ---
@@ -58,6 +58,26 @@ Sugestões de prefixo:
 - `raw/meetings/YYYY-MM-DD-assunto.md`
 - `raw/docs/nome-do-sistema-especificacao.md`
 - `raw/articles/titulo-do-artigo.md`
+
+## Briefs (`raw/briefs/`)
+
+Convenção **obrigatória**: `brief-NNN-titulo-kebab.md` — numeração sequencial a partir de `001`.
+
+Exemplos:
+- `raw/briefs/brief-001-autenticacao-oauth.md`
+- `raw/briefs/brief-002-notificacoes-push.md`
+
+## PRDs (`wiki/prds/`)
+
+Convenção **obrigatória**: `prd-NNN-titulo-kebab.md` — o número deve espelhar o brief de origem quando possível.
+
+Títulos no front matter: `"PRD-NNN: Descrição Concisa"`. Ex: `"PRD-001: Autenticação OAuth"`
+
+## Stories (`wiki/stories/`)
+
+Convenção **obrigatória**: `story-NNN-titulo-kebab.md` — numeração global sequencial, independente do PRD.
+
+Títulos no front matter: `"STORY-NNN: Descrição Concisa"`. Ex: `"STORY-003: Implementar callback de login"`
 
 ## Entradas Daily (`raw/daily/`)
 

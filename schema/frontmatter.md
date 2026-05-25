@@ -97,6 +97,53 @@ source_count: N
 ---
 ```
 
+### Brief (raw/briefs/brief-NNN-titulo.md)
+
+```yaml
+---
+title: "Brief: "
+type: brief
+status: draft | ready
+tags: [brief]
+related_projects: []   # ex: ["[[Projeto Alpha]]"]
+created: YYYY-MM-DD
+processed: false       # alterado para true após geração do PRD
+---
+```
+
+### PRD (wiki/prds/prd-NNN-titulo.md)
+
+```yaml
+---
+title: "PRD-NNN: Título"
+type: prd
+status: draft | approved | implemented
+brief: "raw/briefs/brief-NNN-titulo.md"   # fonte de origem
+tags: [prd]
+related_projects: ["[[Projeto]]"]
+related_concepts: ["[[Conceito]]"]
+related_decisions: ["[[ADR-NNN: ]]"]
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+---
+```
+
+### Story (wiki/stories/story-NNN-titulo.md)
+
+```yaml
+---
+title: "STORY-NNN: Título"
+type: story
+status: ready | in-progress | done | blocked
+prd: "[[PRD-NNN: ]]"
+priority: low | medium | high
+estimate: S | M | L | XL
+tags: [story]
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+---
+```
+
 ### Daily (raw/daily/YYYY-MM-DD.md)
 
 ```yaml

@@ -58,3 +58,19 @@ updated: 2026-05-24
 *(vazio)*
 
 ---
+
+## PRDs
+
+> Product Requirements Documents gerados a partir de briefs.
+
+*(vazio)*
+
+---
+
+## Stories
+
+> Histórias de desenvolvimento prontas para execução por agentes.
+
+*(vazio)*
+
+---
