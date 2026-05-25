@@ -10,7 +10,8 @@
       "Bash(python scripts/wiki_tool.py scan)",
       "Bash(python scripts/wiki_tool.py lint)",
       "Bash(python scripts/wiki_tool.py log)",
-      "Bash(python *)"
+      "Bash(python *)",
+      "Write(.claude/commands/*)"
     ]
   }
 }
